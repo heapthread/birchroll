@@ -103,12 +103,6 @@ Code is released under the [GNU GPL 3.0 or later](LICENSE). Levels, art and soun
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fonts and libraries are
 listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-<div align="center">
-
 <br>
 
-🔴
-
-<sub>Made by <a href="https://github.com/heapthread">heapthread</a></sub>
-
-</div>
+<a href="https://github.com/heapthread"><img src="readme/end.png" width="100%" alt="Made by heapthread"></a>

@@ -112,6 +112,8 @@ Object.assign(pages, {
 });
 const widthOf = (name) => (name.startsWith('badge-') ? 250 : 880);
 
+pages.end = `<div class="wood strip" style="height:118px"><div class="track" style="height:90px;justify-content:center"><span style="display:flex;align-items:center;gap:22px"><i class="ball" style="width:52px;height:52px"></i><span style="color:#fff;font:800 32px B;text-shadow:0 2px 0 rgba(0,0,0,.3)">Made by heapthread</span></span></div></div>`;
+
 const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank']);
 const url = await new Promise((ok) => edge.stderr.on('data', (d) => { const m = /ws:\/\/\S+/.exec(d); if (m) ok(m[0]); }));
 const ws = new WebSocket(url);
