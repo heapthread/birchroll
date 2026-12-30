@@ -267,7 +267,7 @@ function resetScreen(): Screen {
         <p>This erases everything below from this phone. It can't be undone.</p>
         ${message ? `<p class="card both" role="status">${message}</p>` : ''}
         <div class="card">${row('Levels completed', num(levelsDone(data)))}${row('Coins', num(data.coins))}${row('Stars', num(totalStars(data)))}
-        ${row('Skins and themes', num(data.balls.length + data.themes.length))}${row('Login streak', `${data.daily.streak} ${data.daily.streak === 1 ? 'day' : 'days'}`)}</div></div>
+        ${row('Skins and themes', num(data.balls.length + data.themes.length))}${row('Daily streak', `${data.daily.streak} ${data.daily.streak === 1 ? 'day' : 'days'}`)}</div></div>
         <button class="wide" data-act="export">${icon('backup')}Export a backup first</button>
         <button class="wide danger hold">Hold 3 s to erase</button>
         <button class="big primary" data-act="back">Keep my progress</button>`;

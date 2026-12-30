@@ -1,4 +1,4 @@
-/** Today's goals and the seven days of login rewards. */
+/** Today's goals and the seven days of daily rewards. */
 import { canClaimGoal, canClaimLogin, claimGoal, claimLogin, isPaused, progress } from '../../core/daily';
 import { GOALS, LOGIN, REMINDER_HOUR } from '../../core/economy';
 import { screenReader, setReminder } from '../native';
@@ -103,7 +103,7 @@ export function dailyScreen(): Screen {
             ? `<div class="card ask"><b>Rewards paused</b><p class="muted">Your phone's date is earlier than your last claim. Rewards unlock again on ${dayText(daily.latestClaim!)}.</p></div>`
             : `<p class="muted">Resets in <span class="clock">${untilMidnight()}</span></p>`
         }
-        <div class="scroll">${goals}<h3>Login rewards</h3><div class="week">${days}</div>${ask}</div>
+        <div class="scroll">${goals}<h3>Daily rewards</h3><div class="week">${days}</div>${ask}</div>
         ${
           canClaimLogin(daily, now)
             ? `<button class="big primary" data-act="login">Claim day ${day + 1}<small>${LOGIN[day]} coins</small></button>`

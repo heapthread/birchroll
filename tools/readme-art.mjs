@@ -65,7 +65,7 @@ const pages = {
   ]),
   features: `<div class="wood board grid" style="grid-template-columns:1fr 1fr">${
     box('Puzzles', ['A solver has finished every level', 'No two mazes are alike, even rotated or mirrored', 'Up to three stars for finishing in few moves', 'Free, unlimited undo and restart']) +
-    box('Rewards', ['Coins come only from playing', '14 ball skins and 9 board themes in the shop', 'Try a skin or theme before you buy it', 'Three daily goals and a seven-day login reward']) +
+    box('Rewards', ['Coins come only from playing', '14 ball skins and 9 board themes in the shop', 'Try a skin or theme before you buy it', 'Three daily goals and a seven-day reward cycle']) +
     box('Comfort', ['Light and dark, or follow the phone', 'Reduced motion', 'Patterns on walls and paint for colour-blind players', 'Separate switches for sound and vibration']) +
     box('Your choice', ['Traps can be turned off', 'The screen after each level can be turned off', 'One daily reminder, off unless you turn it on', 'Statistics, and a way to reset progress'])
   }</div>`,
