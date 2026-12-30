@@ -6,7 +6,7 @@ import './style.css';
 import { App } from '@capacitor/app';
 import { somethingWaiting } from '../core/daily';
 import type { Dir } from '../core/grid';
-import { swipeDir } from '../core/input';
+import { Stroke } from '../core/input';
 import { flourish, icon, type Icon } from './icons';
 import { lookFor } from './look';
 import { native, setReminder } from './native';
@@ -63,8 +63,8 @@ function ready(): void {
   if (Object.keys(data.results).length) void loading.then(goHome);
 }
 
-// One swipe per finger contact, fired as soon as the drag is long enough.
-let touch: { id: number; x: number; y: number } | null = null;
+// A finger can stay down and turn for one swipe after another.
+let touch: { id: number; stroke: Stroke } | null = null;
 const swipe = (dir: Dir) => {
   const screen = top();
   if (screen) screen.swipe?.(dir);
@@ -73,19 +73,16 @@ const swipe = (dir: Dir) => {
 addEventListener('pointerdown', (e) => {
   wakeSound();
   if ((e.target as Element).closest('button, input, .scroll')) return;
-  touch = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  touch = { id: e.pointerId, stroke: new Stroke(e.clientX, e.clientY) };
 });
 addEventListener('pointermove', (e) => {
   if (touch?.id !== e.pointerId) return;
-  const dir = swipeDir(e.clientX - touch.x, e.clientY - touch.y, 24);
-  if (!dir) return;
-  touch = null;
-  swipe(dir);
+  const dir = touch.stroke.move(e.clientX, e.clientY);
+  if (dir) swipe(dir);
 });
 addEventListener('pointerup', (e) => {
-  // A short flick that ended before reaching the drag distance.
   if (touch?.id !== e.pointerId) return;
-  const dir = swipeDir(e.clientX - touch.x, e.clientY - touch.y, 12);
+  const dir = touch.stroke.end(e.clientX, e.clientY);
   touch = null;
   if (dir) swipe(dir);
 });

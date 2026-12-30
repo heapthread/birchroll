@@ -1,5 +1,6 @@
 /** Settings and what hangs under it, and the screen for a save that cannot be read. */
 import { dateKey } from '../../core/daily';
+import { readNotices } from '../../core/notices';
 import { LEVELS } from '../../core/numbering';
 import { coinLevelsDone, levelsDone, readSave, totalStars, writeSave, type SaveData, type SaveFile } from '../../core/save';
 import notices from '../../THIRD-PARTY-NOTICES.md?raw';
@@ -196,6 +197,15 @@ function statsScreen(): Screen {
 
 const escape = (text: string) => text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
 
+function credits(): string {
+  const { rows, paragraphs } = readNotices(notices);
+  const cards = rows.map(
+    ([what, version, licence, holder]) =>
+      `<div class="card both"><b>${escape(what!)}</b><br>${escape(`${version} · ${licence}`)}<br><span class="muted">© ${escape(holder!)}</span></div>`,
+  );
+  return cards.join('') + paragraphs.map((text) => `<p class="muted">${escape(text)}</p>`).join('');
+}
+
 function aboutScreen(): Screen {
   const el = view('screen over', {
     open: (name) =>
@@ -204,7 +214,7 @@ function aboutScreen(): Screen {
           license: () =>
             page('License', () => `<p>The code is free software under the GNU GPL, version 3 or later. Art and levels are under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0).</p><pre>${escape(gpl)}</pre>`),
           privacy: privacyScreen,
-          credits: () => page('Credits', () => `<pre>${escape(notices)}</pre>`),
+          credits: () => page('Credits', credits),
         }[name]!(),
       ),
   });
