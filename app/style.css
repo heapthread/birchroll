@@ -379,3 +379,15 @@ pre { white-space: pre-wrap; text-align: left; font: 12px/1.5 ui-monospace, mono
 .over > .big { margin-top: 12px; }
 .over > .wide { margin-top: 10px; flex: none; }
 .over > svg { width: 48px; height: 48px; align-self: center; color: var(--warning); }
+
+/* A failed save is said over whatever screen is open. */
+.save-warning {
+  position: fixed;
+  z-index: 10;
+  top: calc(8px + var(--safe-top));
+  left: calc(12px + var(--safe-left));
+  right: calc(12px + var(--safe-right));
+  padding: 10px 14px;
+  border: 2px solid var(--warning);
+  line-height: 1.4;
+}

@@ -9,7 +9,7 @@ import type { Dir } from '../core/grid';
 import { swipeDir } from '../core/input';
 import { flourish, icon, type Icon } from './icons';
 import { lookFor } from './look';
-import { native } from './native';
+import { native, setReminder } from './native';
 import { grant } from './progress';
 import { applySettings, isCalm, watchSettings } from './settings';
 import { homeScreen } from './screens/home';
@@ -17,8 +17,8 @@ import { levelsScreen } from './screens/levels';
 import { recoveryScreen, settingsScreen } from './screens/menus';
 import { board, refreshIfStale, resume, setUpPlay } from './screens/play';
 import { wakeSound } from './sound';
-import { commit, data, load, refreshDay, today } from './store';
-import { back, onUncovered, only, open, top } from './ui';
+import { commit, data, load, onSave, refreshDay, today } from './store';
+import { back, onUncovered, only, open, saveWarning, top } from './ui';
 
 for (const el of document.querySelectorAll<HTMLElement>('[data-icon]')) el.innerHTML = icon(el.dataset.icon as Icon);
 
@@ -35,6 +35,8 @@ function onHomeSwipe(dir: Dir): void {
 
 function ready(): void {
   grant();
+  // An alarm can be lost, for instance when the app is stopped from the phone's settings.
+  if (data.prefs.notifications) void setReminder(true, false).catch((e) => console.error(e));
   setUpPlay({
     home: goHome,
     levels: () => open(levelsScreen()),
@@ -107,11 +109,12 @@ if (native) {
   });
 }
 
+onSave(saveWarning);
 applySettings();
-void load().then((ok) => {
-  if (ok) ready();
+void load().then((result) => {
+  if (result === 'ok') ready();
   else {
     applySettings();
-    open(recoveryScreen(ready));
+    open(recoveryScreen(result, ready));
   }
 });

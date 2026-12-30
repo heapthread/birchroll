@@ -9,7 +9,7 @@ import { grant, nextNumber, onNumber } from '../progress';
 import { saveFile, setReminder } from '../native';
 import { buzz, changeSettings, isCalm, settings } from '../settings';
 import { play } from '../sound';
-import { copyNow, data, erase, load, newestCopy, replace, startFresh, today } from '../store';
+import { copyNow, data, erase, load, newestCopy, putAside, replace, startFresh, today, type Loaded } from '../store';
 import { bar, closeAll, num, open, view, type Screen } from '../ui';
 import { reloadOnReturn, start } from './play';
 
@@ -94,6 +94,10 @@ const time = (iso: string) => {
   return `${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} ${clock}`;
 };
 
+/** The reminder on this phone follows what the progress just taken over says. */
+const matchReminder = async () =>
+  changeSettings({ notifications: await setReminder(data.prefs.notifications).catch(() => false) });
+
 /** Asks for a file and reads it, or null if it is not an undamaged Birchroll backup. */
 function pickBackup(then: (file: SaveFile | null) => void): void {
   const input = document.createElement('input');
@@ -130,12 +134,13 @@ function backupScreen(): Screen {
     replace: async () => {
       const file = incoming!;
       incoming = null;
-      await copyNow();
-      await replace(file.data);
-      grant();
-      // The level behind belongs to the old progress.
-      reloadOnReturn();
-      message = 'Progress replaced';
+      if ((await copyNow()) && (await replace(file.data))) {
+        grant();
+        await matchReminder();
+        // The level behind belongs to the old progress.
+        reloadOnReturn();
+        message = 'Progress replaced';
+      } else message = "<b>That file couldn't be imported</b><br>It couldn't be saved on this phone. Nothing was changed.";
       screen.draw();
     },
   });
@@ -229,6 +234,7 @@ const HOLD = 3000;
 
 function resetScreen(): Screen {
   let timer = 0;
+  let message = '';
   const el = view('screen over', {
     export: () => void exportBackup(),
   });
@@ -242,7 +248,8 @@ function resetScreen(): Screen {
     button.classList.add('held');
     timer = window.setTimeout(async () => {
       await setReminder(false);
-      await erase();
+      message = (await erase()) ? '' : 'Not everything could be erased. Hold the button to try again.';
+      if (message) return screen.draw();
       buzz(40);
       closeAll();
       void start('1');
@@ -251,13 +258,14 @@ function resetScreen(): Screen {
   el.addEventListener('pointerdown', begin);
   el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && begin(e));
   for (const type of ['pointerup', 'pointercancel', 'pointerout', 'keyup']) el.addEventListener(type, stop);
-  return {
+  const screen: Screen = {
     el,
     closed: stop,
     draw: () => {
       const row = (text: string, value: string) => `<p class="row"><span>${text}</span><b>${value}</b></p>`;
       el.innerHTML = `${bar('Reset progress')}<div class="scroll">
         <p>This erases everything below from this phone. It can't be undone.</p>
+        ${message ? `<p class="card both" role="status">${message}</p>` : ''}
         <div class="card">${row('Levels completed', num(levelsDone(data)))}${row('Coins', num(data.coins))}${row('Stars', num(totalStars(data)))}
         ${row('Skins and themes', num(data.balls.length + data.themes.length))}${row('Login streak', `${data.daily.streak} ${data.daily.streak === 1 ? 'day' : 'days'}`)}</div></div>
         <button class="wide" data-act="export">${icon('backup')}Export a backup first</button>
@@ -265,32 +273,50 @@ function resetScreen(): Screen {
         <button class="big primary" data-act="back">Keep my progress</button>`;
     },
   };
+  return screen;
 }
 
-/** Shown at start when the save is damaged. Nothing is changed until the player chooses. */
-export function recoveryScreen(carryOn: () => void): Screen {
+const PROBLEMS: Record<Exclude<Loaded, 'ok'>, string> = {
+  damaged: 'The file on this phone is damaged.',
+  missing: 'The save file is gone, but automatic copies are still here.',
+  unreadable: "The phone didn't let the game read the file.",
+};
+
+/** Shown at start when the save cannot be used. Nothing is changed until the player chooses. */
+export function recoveryScreen(found: Exclude<Loaded, 'ok'>, carryOn: () => void): Screen {
+  let problem = found;
   let copy: SaveFile | null = null;
   let message = '';
-  const use = async (next: SaveData) => {
-    await replace(next);
+  const done = async () => {
     closeAll();
     carryOn();
   };
+  const say = (text: string) => ((message = text), screen.draw());
+  const failed = "That didn't work: the phone couldn't save. Nothing was lost.";
+  const use = async (next: SaveData) => {
+    if (!(await putAside()) || !(await replace(next))) return say(failed);
+    await matchReminder();
+    await done();
+  };
+  const look = () =>
+    newestCopy().then((file) => {
+      copy = file;
+      screen.draw();
+    });
   const el = view('screen over', {
     restore: () => void use(copy!.data),
     import: () =>
-      pickBackup((file) => {
-        if (file) return void use(file.data);
-        message = "That file isn't a Birchroll backup. Nothing was changed.";
-        screen.draw();
-      }),
+      pickBackup((file) => (file ? void use(file.data) : say("That file isn't a Birchroll backup. Nothing was changed."))),
     fresh: async () => {
-      await startFresh();
-      closeAll();
-      carryOn();
+      if (!(await putAside()) || !(await startFresh())) return say(failed);
+      await done();
     },
     retry: async () => {
-      if (await load()) (closeAll(), carryOn());
+      const result = await load();
+      if (result === 'ok') return done();
+      problem = result;
+      message = 'Still no luck.';
+      await look();
     },
   });
   const screen: Screen = {
@@ -298,21 +324,19 @@ export function recoveryScreen(carryOn: () => void): Screen {
     back: () => {},
     draw: () => {
       el.innerHTML = `${'<div class="grow"></div>'}${icon('warn')}<h2>We couldn't read your save</h2>
-        <p class="muted">The file on this phone is damaged. We haven't changed or deleted it.</p>
+        <p class="muted">${PROBLEMS[problem]} We haven't changed or deleted anything.</p>
         ${
           copy
             ? `<div class="card both"><b>Automatic copy found</b><br>${time(copy.saved)} · Level ${num(onNumber(copy.data))}</div>`
             : ''
         }
         ${message ? `<p role="status">${message}</p>` : ''}<div class="grow"></div>
-        ${copy ? '<button class="big primary" data-act="restore">Restore that copy</button>' : ''}
+        ${problem === 'unreadable' ? '<button class="big primary" data-act="retry">Try again</button>' : ''}
+        ${copy ? `<button class="${problem === 'unreadable' ? 'wide' : 'big primary'}" data-act="restore">Restore that copy</button>` : ''}
         <button class="wide" data-act="import">${icon('backup')}Import a backup file</button>
         <button class="wide" data-act="fresh">Start fresh, keep the old file</button>`;
     },
   };
-  void newestCopy().then((file) => {
-    copy = file;
-    screen.draw();
-  });
+  void look();
   return screen;
 }

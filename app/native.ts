@@ -32,19 +32,25 @@ export function leaveApp(): void {
 
 const REMINDER = 1;
 
-/** Turns the daily notification on or off. Returns whether it is on. */
-export async function setReminder(on: boolean): Promise<boolean> {
+/**
+ * Turns the daily notification on or off. Returns whether it is on. With `ask` false it never
+ * brings up the phone's permission question.
+ */
+export async function setReminder(on: boolean, ask = true): Promise<boolean> {
   if (!native) return on;
   await LocalNotifications.cancel({ notifications: [{ id: REMINDER }] });
   if (!on) return false;
-  if ((await LocalNotifications.requestPermissions()).display !== 'granted') return false;
+  const permission = ask ? LocalNotifications.requestPermissions() : LocalNotifications.checkPermissions();
+  if ((await permission).display !== 'granted') return false;
   await LocalNotifications.schedule({
     notifications: [
       {
         id: REMINDER,
         title: 'Birchroll',
         body: "Today's goals are ready.",
-        // Inexact is near enough and needs no alarm permission.
+        // Inexact is near enough and needs no alarm permission. Left out, the plugin asks for
+        // exact timing and opens the phone's "Alarms & reminders" page.
+        isExactNotification: false,
         schedule: { on: { hour: REMINDER_HOUR, minute: 0 }, allowWhileIdle: false },
       },
     ],

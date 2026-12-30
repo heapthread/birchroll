@@ -72,6 +72,22 @@ export function back(): void {
 
 export type Actions = Record<string, (value: string, el: HTMLElement) => void>;
 
+let warning: HTMLElement | null = null;
+/** Stays over everything while progress is not being saved. A tap hides it until the next failure. */
+export function saveWarning(saved: boolean): void {
+  if (saved) {
+    warning?.remove();
+    warning = null;
+  } else if (!warning) {
+    warning = document.createElement('button');
+    warning.className = 'save-warning';
+    warning.setAttribute('role', 'alert');
+    warning.innerHTML = "<span><b>Your progress isn't being saved.</b><br>Export a backup in Settings › Backup.</span>";
+    warning.addEventListener('click', () => saveWarning(true));
+    document.body.append(warning);
+  }
+}
+
 /** An element whose buttons name what they do: `data-act="name"`, with `data-value`. */
 export function view(className: string, actions: Actions): HTMLElement {
   const el = document.createElement('section');

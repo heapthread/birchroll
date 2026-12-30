@@ -1,5 +1,6 @@
 /** What is remembered between runs, and the file it is written to. */
 import { newDaily, type Daily } from './daily.ts';
+import { COINS, LEVELS } from './numbering.ts';
 
 export interface Prefs {
   sound: boolean;
@@ -68,25 +69,98 @@ function hash(text: string): string {
 export const writeSave = (data: SaveData, now: Date): string =>
   JSON.stringify({ app: 'birchroll', version: 1, saved: now.toISOString(), checksum: hash(JSON.stringify(data)), data } satisfies SaveFile);
 
+type Check = (v: unknown) => boolean;
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const isCount = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
+const isCount: Check = (v) => Number.isSafeInteger(v) && (v as number) >= 0;
+const isText: Check = (v) => typeof v === 'string';
+const isFlag: Check = (v) => typeof v === 'boolean';
+const isDate: Check = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const orNull = (check: Check): Check => (v) => v === null || check(v);
+const listOf = (check: Check): Check => (v) => Array.isArray(v) && v.every(check);
+const oneOf = (...allowed: string[]): Check => (v) => allowed.includes(v as string);
+
+/** A group of fields. One that is missing was added later and takes its starting value. */
+const fields = (rules: Record<string, Check>): Check => (v) =>
+  v === undefined || (isObject(v) && Object.entries(rules).every(([key, check]) => v[key] === undefined || check(v[key])));
+
+/** "7" or "c3", and among results also "7t". */
+function isLevel(name: unknown, twins = false): boolean {
+  const found = typeof name === 'string' ? /^(c?)([1-9]\d*)(t?)$/.exec(name) : null;
+  if (!found) return false;
+  const [, coin, number, twin] = found;
+  if (twin && (coin || !twins)) return false;
+  return Number(number) <= (coin ? COINS : LEVELS);
+}
+
+const isResults: Check = (v) =>
+  isObject(v) &&
+  Object.entries(v).every(
+    ([level, r]) => isLevel(level, true) && Array.isArray(r) && r.length === 2 && isCount(r[0]) && r[0] <= 3 && isCount(r[1]),
+  );
+
+const isSeen = fields({ arrow: isFlag, stars: isFlag, coins: isFlag, reminder: isFlag });
+const isDaily = fields({
+  day: isDate,
+  finished: isCount,
+  painted: isCount,
+  threeStars: isCount,
+  claimed: listOf(isFlag),
+  loginOn: orNull(isDate),
+  logins: isCount,
+  latestClaim: orNull(isDate),
+  streak: isCount,
+  bestStreak: isCount,
+});
+const isPrefs = fields({
+  sound: isFlag,
+  vibration: isFlag,
+  reducedMotion: isFlag,
+  patterns: isFlag,
+  traps: isFlag,
+  summary: isFlag,
+  mode: oneOf('light', 'dark', 'system'),
+  grain: oneOf('off', 'soft', 'full'),
+  notifications: isFlag,
+});
+
+/** A checksum only shows that the file is as it was written, so every value is looked at too. */
+const isSave = (d: Record<string, unknown>) =>
+  isCount(d.coins) &&
+  isCount(d.coinsEarned) &&
+  isResults(d.results) &&
+  listOf(isText)(d.balls) &&
+  listOf(isText)(d.themes) &&
+  (d.ball === undefined || isText(d.ball)) &&
+  (d.theme === undefined || isText(d.theme)) &&
+  isLevel(d.current) &&
+  isSeen(d.seen) &&
+  isDaily(d.daily) &&
+  isPrefs(d.prefs);
 
 /** Returns the file's contents, or null if it is not an undamaged Birchroll save. */
 export function readSave(text: string): SaveFile | null {
   try {
     const file = JSON.parse(text) as SaveFile;
+    if (!isObject(file) || file.app !== 'birchroll' || file.version !== 1) return null;
+    if (typeof file.saved !== 'string' || Number.isNaN(Date.parse(file.saved))) return null;
     const data = file.data;
-    if (file.app !== 'birchroll' || file.version !== 1 || typeof file.saved !== 'string') return null;
-    if (!isObject(data) || file.checksum !== hash(JSON.stringify(data))) return null;
-    if (!isCount(data.coins) || !isCount(data.coinsEarned) || !isObject(data.results)) return null;
-    if (!Array.isArray(data.balls) || !Array.isArray(data.themes) || typeof data.current !== 'string') return null;
+    if (!isObject(data) || file.checksum !== hash(JSON.stringify(data)) || !isSave(data)) return null;
     // Fields added later take their starting values.
     const start = newSave(file.saved.slice(0, 10));
+    const balls = [...new Set([...start.balls, ...data.balls])];
+    const themes = [...new Set([...start.themes, ...data.themes])];
+    const daily = { ...start.daily, ...data.daily };
     file.data = {
       ...start,
       ...data,
+      balls,
+      themes,
+      // Only something that is owned can be equipped.
+      ball: balls.includes(data.ball) ? data.ball : start.ball,
+      theme: themes.includes(data.theme) ? data.theme : start.theme,
       seen: { ...start.seen, ...data.seen },
-      daily: { ...start.daily, ...data.daily },
+      daily: { ...daily, claimed: start.daily.claimed.map((no, i) => daily.claimed[i] ?? no) },
       prefs: { ...start.prefs, ...data.prefs },
     };
     return file;
