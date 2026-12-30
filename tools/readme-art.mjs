@@ -87,6 +87,21 @@ const pages = {
   ]),
 };
 
+const note = (...paragraphs) => `<div class="wood board"><div class="card" style="padding:18px 24px">${paragraphs.map((t, i) => `<p style="margin-top:${i ? 12 : 0}px">${t}</p>`).join('')}</div></div>`;
+const titled = (title, text) => `<div class="wood board"><div class="card" style="padding:18px 24px"><h3>${title}</h3><p>${text}</p></div></div>`;
+Object.assign(pages, {
+  't-play': note('Swipe, and the marble rolls until it meets a wall. Every tile it passes over is painted. Paint the whole floor to finish the level.'),
+  't-android': note('<b>Android 8 or later.</b>'),
+  't-release': note('The release notes list the SHA-256 of the APK and of the signing certificate.', '<b>Uninstalling removes your progress.</b> To keep it, first use Settings → Backup to export a backup file.'),
+  't-traps': titled('Traps', 'Levels after 500 include some where the marble can get stuck, about one in five. Undo gets you out. If you would rather not meet them, a switch in Settings replaces each one with a safe level under the same number.'),
+  't-stars': titled('Stars', 'The three-star target is the best route the solver found. It is not always proven to be the shortest, so you may beat it.'),
+  't-privacy': note('Birchroll has no ads, analytics, tracking or accounts. It cannot reach the internet, because it does not ask Android for that permission. These are the permissions it does ask for:'),
+  't-build': note('You need Node 22 or later. For the Android app you also need JDK 21 and the Android SDK.'),
+  't-apk': note('The APK is written to <b>android/app/build/outputs/apk/debug/</b>'),
+  't-levels': titled('Levels', 'The levels are frozen in <b>levels/pack.json</b>, so a level number always means the same maze.'),
+  't-viewer': note('While <b>npm run dev</b> is running, <b>/tools/viewer.html?from=4200</b> shows levels a hundred at a time, where they can be rejected or edited by hand.'),
+});
+
 const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank']);
 const url = await new Promise((ok) => edge.stderr.on('data', (d) => { const m = /ws:\/\/\S+/.exec(d); if (m) ok(m[0]); }));
 const ws = new WebSocket(url);

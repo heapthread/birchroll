@@ -18,8 +18,7 @@
 
 ## <img src="readme/h-play.png" width="100%" alt="How to play">
 
-Swipe, and the marble rolls until it meets a wall. Every tile it passes over is painted.
-Paint the whole floor to finish the level.
+<img src="readme/t-play.png" width="100%" alt="Swipe, and the marble rolls until it meets a wall. Every tile it passes over is painted. Paint the whole floor to finish the level.">
 
 <a name="screenshots"></a>
 
@@ -37,15 +36,12 @@ Paint the whole floor to finish the level.
 
 ## <img src="readme/h-install.png" width="100%" alt="Install">
 
-**Android 8 or later.**
+<img src="readme/t-android.png" width="100%" alt="Android 8 or later.">
 
 1. Download the APK from the [latest release](https://github.com/heapthread/birchroll/releases/latest).
 2. Open it on the phone. Android asks you to allow installs from your browser.
 
-The release notes list the SHA-256 of the APK and of the signing certificate.
-
-Uninstalling removes your progress. To keep it, first use **Settings → Backup** to export a
-backup file.
+<img src="readme/t-release.png" width="100%" alt="The release notes list the SHA-256 of the APK and of the signing certificate. Uninstalling removes your progress, so export a backup first in Settings, Backup.">
 
 <a name="what-is-in-it"></a>
 
@@ -53,23 +49,15 @@ backup file.
 
 <img src="readme/features.png" width="100%" alt="Puzzles: every level solved by a solver, no two alike, up to three stars, unlimited undo. Rewards: coins only from playing, 14 ball skins and 9 themes, daily goals. Comfort: light and dark, reduced motion, colour-blind patterns, sound and vibration switches. Your choice: traps and level summary can be turned off, optional daily reminder, statistics.">
 
-### Traps
+<img src="readme/t-traps.png" width="100%" alt="Traps: levels after 500 include some where the marble can get stuck, about one in five. Undo gets you out. A switch in Settings replaces each one with a safe level under the same number.">
 
-Levels after 500 include some where the marble can get stuck, about one in five. Undo gets
-you out. If you would rather not meet them, a switch in Settings replaces each one with a
-safe level under the same number.
-
-### Stars
-
-The three-star target is the best route the solver found. It is not always proven to be the
-shortest, so you may beat it.
+<img src="readme/t-stars.png" width="100%" alt="Stars: the three-star target is the best route the solver found. It is not always proven to be the shortest, so you may beat it.">
 
 <a name="privacy"></a>
 
 ## <img src="readme/h-privacy.png" width="100%" alt="Privacy">
 
-Birchroll has no ads, analytics, tracking or accounts. It cannot reach the internet, because
-it does not ask Android for that permission. These are the permissions it does ask for:
+<img src="readme/t-privacy.png" width="100%" alt="No ads, analytics, tracking or accounts. The app cannot reach the internet, because it does not ask for that permission. These are the permissions it does ask for.">
 
 <img src="readme/privacy.png" width="100%" alt="Permissions: vibrate, for the tap on a wall hit or level end. Notifications, for the daily reminder if turned on. Run at start-up and keep awake, used by the notification plugin.">
 
@@ -77,7 +65,7 @@ it does not ask Android for that permission. These are the permissions it does a
 
 ## <img src="readme/h-build.png" width="100%" alt="Building">
 
-You need Node 22 or later. For the Android app you also need JDK 21 and the Android SDK.
+<img src="readme/t-build.png" width="100%" alt="You need Node 22 or later, and for the Android app JDK 21 and the Android SDK.">
 
 ```
 git clone https://github.com/heapthread/birchroll
@@ -90,19 +78,16 @@ cd android
 ./gradlew assembleDebug   # gradlew.bat on Windows
 ```
 
-The APK is written to `android/app/build/outputs/apk/debug/`.
+<img src="readme/t-apk.png" width="100%" alt="The APK is written to android/app/build/outputs/apk/debug/">
 
-### Levels
-
-The levels are frozen in `levels/pack.json`, so a level number always means the same maze.
+<img src="readme/t-levels.png" width="100%" alt="Levels: they are frozen in levels/pack.json, so a level number always means the same maze.">
 
 ```
 npm run levels    # fill empty, rejected or edited places, then cut the files the app reads
 npm run verify    # replay and check every level, and write levels/report.html
 ```
 
-While `npm run dev` is running, `/tools/viewer.html?from=4200` shows levels a hundred at a
-time, where they can be rejected or edited by hand.
+<img src="readme/t-viewer.png" width="100%" alt="While npm run dev is running, /tools/viewer.html?from=4200 shows levels a hundred at a time, where they can be rejected or edited by hand.">
 
 <a name="repository-layout"></a>
 
