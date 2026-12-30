@@ -102,6 +102,16 @@ Object.assign(pages, {
   't-viewer': note('While <b>npm run dev</b> is running, <b>/tools/viewer.html?from=4200</b> shows levels a hundred at a time, where they can be rejected or edited by hand.'),
 });
 
+const badge = (label, value, colour) =>
+  `<div class="wood" style="padding:7px 7px 11px"><div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 14px;box-shadow:none"><span style="font-weight:800;font-size:18px">${label}</span><span style="background:${colour};color:#fff;font-weight:800;font-size:18px;padding:5px 12px;border-radius:11px">${value}</span></div></div>`;
+const { version } = JSON.parse(readFileSync(`${repo}/package.json`, 'utf8'));
+Object.assign(pages, {
+  'badge-license': badge('license', 'GPL 3.0+', '#2457b5'),
+  'badge-platform': badge('platform', 'Android 8+', '#8a6038'),
+  'badge-release': badge('release', `v${version}`, '#c23b29'),
+});
+const widthOf = (name) => (name.startsWith('badge-') ? 250 : 880);
+
 const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank']);
 const url = await new Promise((ok) => edge.stderr.on('data', (d) => { const m = /ws:\/\/\S+/.exec(d); if (m) ok(m[0]); }));
 const ws = new WebSocket(url);
@@ -119,9 +129,9 @@ await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0,
 const { frameTree } = await send('Page.getFrameTree', {}, s);
 mkdirSync(`${repo}/readme`, { recursive: true });
 for (const [name, body] of Object.entries(pages)) {
-  await send('Page.setDocumentContent', { frameId: frameTree.frame.id, html: `<!doctype html><meta charset="utf-8"><style>${css}</style><body>${body}</body>` }, s);
+  await send('Page.setDocumentContent', { frameId: frameTree.frame.id, html: `<!doctype html><meta charset="utf-8"><style>${css}body{width:${widthOf(name)}px}</style><body>${body}</body>` }, s);
   const { result } = await send('Runtime.evaluate', { expression: `Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode())]).then(()=>Math.ceil(document.body.getBoundingClientRect().height))`, awaitPromise: true, returnByValue: true }, s);
-  const { data } = await send('Page.captureScreenshot', { captureBeyondViewport: true, clip: { x: 0, y: 0, width: 880, height: result.value, scale: 1 } }, s);
+  const { data } = await send('Page.captureScreenshot', { captureBeyondViewport: true, clip: { x: 0, y: 0, width: widthOf(name), height: result.value, scale: 1 } }, s);
   writeFileSync(`${repo}/readme/${name}.png`, Buffer.from(data, 'base64'));
 }
 await send('Browser.close');

@@ -2,9 +2,9 @@
 
 <img src="readme/hero.png" width="100%" alt="Birchroll, a marble-painting maze puzzle for Android. No ads, no accounts, no internet permission.">
 
-[![License: GPL 3.0 or later](https://img.shields.io/badge/license-GPL%203.0%2B-2457b5?style=flat-square)](LICENSE)
-[![Platform: Android 8+](https://img.shields.io/badge/platform-Android%208%2B-a67747?style=flat-square)](#install)
-[![Release](https://img.shields.io/github/v/release/heapthread/birchroll?style=flat-square&color=d9432f)](https://github.com/heapthread/birchroll/releases/latest)
+<a href="LICENSE"><img src="readme/badge-license.png" width="24%" alt="License: GPL 3.0 or later"></a>
+<a href="#install"><img src="readme/badge-platform.png" width="24%" alt="Platform: Android 8 or later"></a>
+<a href="https://github.com/heapthread/birchroll/releases/latest"><img src="readme/badge-release.png" width="24%" alt="Latest release"></a>
 
 [**Download the APK**](https://github.com/heapthread/birchroll/releases/latest) &nbsp;•&nbsp; [What is in it](#what-is-in-it) &nbsp;•&nbsp; [Privacy](#privacy) &nbsp;•&nbsp; [Building](#building)
 
