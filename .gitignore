@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+*.apk
+screenshots-m3/
+levels/report.html
+.env*
+*.jks
+*.keystore

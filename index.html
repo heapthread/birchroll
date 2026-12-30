@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Birchroll</title>
+</head>
+<body>
+  <section id="play" class="screen">
+    <header>
+      <h1 id="title"></h1>
+      <span id="bonus-counter"></span>
+    </header>
+    <div id="progress-row">
+      <div id="progress" role="progressbar" aria-label="Painted" aria-valuemin="0"><div></div></div>
+      <span id="count"></span>
+    </div>
+    <main id="board"><canvas id="canvas" role="img"></canvas><p id="arrow" hidden aria-label="Swipe to roll"><span data-icon="next"></span></p></main>
+    <dl id="figures">
+      <div><dt>Moves</dt><dd id="moves"></dd></div>
+      <div><dt>Your best</dt><dd id="best"></dd></div>
+      <div><dt>3★ target</dt><dd id="target"></dd></div>
+    </dl>
+    <div id="slot">
+      <p id="bonus-note"></p>
+      <div id="stuck" role="status" hidden>
+        <span data-icon="warn"></span>
+        <p></p>
+        <button class="small primary" data-act="undo">Undo</button>
+        <button class="small outline" data-act="restart">Restart</button>
+      </div>
+    </div>
+    <footer>
+      <button class="tool" data-act="undo" id="undo"><span data-icon="undo"></span>Undo</button>
+      <button class="tool" data-act="restart"><span data-icon="restart"></span>Restart</button>
+      <button class="tool" data-act="pause"><span data-icon="pause"></span>Pause</button>
+    </footer>
+  </section>
+
+  <script type="module" src="./app/main.ts"></script>
+</body>
+</html>
