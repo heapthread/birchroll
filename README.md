@@ -6,7 +6,10 @@
 <a href="#install"><img src="readme/badge-platform.png" width="24%" alt="Platform: Android 8 or later"></a>
 <a href="https://github.com/heapthread/birchroll/releases/latest"><img src="readme/badge-release.png" width="24%" alt="Latest release"></a>
 
-[**Download the APK**](https://github.com/heapthread/birchroll/releases/latest) &nbsp;•&nbsp; [What is in it](#what-is-in-it) &nbsp;•&nbsp; [Privacy](#privacy) &nbsp;•&nbsp; [Building](#building)
+<a href="https://github.com/heapthread/birchroll/releases/latest"><img src="readme/link-download.png" width="24%" alt="Download the APK"></a>
+<a href="#what-is-in-it"><img src="readme/link-features.png" width="24%" alt="What is in it"></a>
+<a href="#privacy"><img src="readme/link-privacy.png" width="24%" alt="Privacy"></a>
+<a href="#building"><img src="readme/link-build.png" width="24%" alt="Building"></a>
 
 <br>
 
@@ -38,8 +41,7 @@
 
 <img src="readme/t-android.png" width="100%" alt="Android 8 or later.">
 
-1. Download the APK from the [latest release](https://github.com/heapthread/birchroll/releases/latest).
-2. Open it on the phone. Android asks you to allow installs from your browser.
+<a href="https://github.com/heapthread/birchroll/releases/latest"><img src="readme/link-install.png" width="100%" alt="1. Download the APK from the latest release. 2. Open it on the phone. Android asks you to allow installs from your browser."></a>
 
 <img src="readme/t-release.png" width="100%" alt="The release notes list the SHA-256 of the APK and of the signing certificate. Uninstalling removes your progress, so export a backup first in Settings, Backup.">
 
@@ -99,9 +101,11 @@ npm run verify    # replay and check every level, and write levels/report.html
 
 ## <img src="readme/h-licences.png" width="100%" alt="Licences">
 
-Code is released under the [GNU GPL 3.0 or later](LICENSE). Levels, art and sounds are
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fonts and libraries are
-listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+<a href="LICENSE"><img src="readme/link-gpl.png" width="100%" alt="Code: GNU GPL 3.0 or later"></a>
+
+<a href="https://creativecommons.org/licenses/by-sa/4.0/"><img src="readme/link-cc.png" width="100%" alt="Levels, art and sounds: CC BY-SA 4.0"></a>
+
+<a href="THIRD-PARTY-NOTICES.md"><img src="readme/link-notices.png" width="100%" alt="Fonts and libraries: third-party notices"></a>
 
 <br>
 

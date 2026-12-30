@@ -110,9 +110,21 @@ Object.assign(pages, {
   'badge-platform': badge('platform', 'Android 8+', '#8a6038'),
   'badge-release': badge('release', `v${version}`, '#c23b29'),
 });
-const widthOf = (name) => (name.startsWith('badge-') ? 250 : 880);
+const widthOf = (name) => (name.startsWith('badge-') || /^link-(download|features|privacy|build)$/.test(name) ? 250 : 880);
 
 pages.end = `<div class="wood strip" style="height:118px"><div class="track" style="height:90px;justify-content:center"><span style="display:flex;align-items:center;gap:22px"><i class="ball" style="width:52px;height:52px"></i><span style="color:#fff;font:800 32px B;text-shadow:0 2px 0 rgba(0,0,0,.3)">Made by heapthread</span></span></div></div>`;
+
+const button = (text, size = 22) => `<div class="wood" style="padding:8px 8px 12px"><div style="background:#2457b5;color:#fff;border-radius:16px;text-align:center;font-weight:800;font-size:${size}px;padding:11px 0;text-shadow:0 2px 0 rgba(0,0,0,.3)">${text}</div></div>`;
+Object.assign(pages, {
+  'link-download': button('Download the APK', 20),
+  'link-features': button('What is in it', 20),
+  'link-privacy': button('Privacy', 20),
+  'link-build': button('Building', 20),
+  'link-install': note('<b>1.</b> Download the APK from the <b style="color:#2457b5;text-decoration:underline">latest release</b>.', '<b>2.</b> Open it on the phone. Android asks you to allow installs from your browser.'),
+  'link-gpl': button('Code: GNU GPL 3.0 or later'),
+  'link-cc': button('Levels, art and sounds: CC BY-SA 4.0'),
+  'link-notices': button('Fonts and libraries: third-party notices'),
+});
 
 const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank']);
 const url = await new Promise((ok) => edge.stderr.on('data', (d) => { const m = /ws:\/\/\S+/.exec(d); if (m) ok(m[0]); }));
