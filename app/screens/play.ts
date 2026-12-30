@@ -7,11 +7,13 @@ import { totalStars } from '../../core/save';
 import { Board } from '../board';
 import { icon, star } from '../icons';
 import { isCoin, labelOf, loadLevel, numberOf, type Loaded } from '../levels';
+import { lookFor } from '../look';
 import { coinLevelAfter, grant, isOpen, nextNumber } from '../progress';
 import { buzz, changeSettings, isCalm, settings } from '../settings';
 import { play } from '../sound';
 import { commit, data, earn, refreshDay } from '../store';
-import { $, close, closeAll, coin, counter, num, only, open, top, view } from '../ui';
+import { thumbnail } from '../thumb';
+import { $, close, closeAll, coin, counter, flatCoin, num, only, open, top, view } from '../ui';
 
 interface Hooks {
   home(): void;
@@ -218,16 +220,18 @@ function following(name: string): string | null {
 const nextButton = (name: string) => {
   const next = following(name);
   return next
-    ? `<button class="big primary" data-act="next">Next<small>${next[0] === 'c' ? 'Bonus level' : labelOf(next)}</small></button>`
+    ? `<button class="big primary" data-act="next">Next · ${next[0] === 'c' ? 'Bonus level' : labelOf(next)}</button>`
     : `<button class="big primary" data-act="finale">Next</button>`;
 };
 
-function resultScreen(name: string, html: string): void {
-  const el = view('screen over result-screen', {
+const againOrHome = `<div class="pair"><button class="wide" data-act="replay">${icon('restart')}Replay</button>
+  <button class="wide" data-act="home">${icon('house')}Home</button></div>`;
+
+function resultScreen(name: string, className: string, html: string): void {
+  const el = view(`screen over result-screen ${className}`, {
     next: () => void start(following(name)!),
     finale: () => only(allDone()),
     replay: restart,
-    levels: () => (closeAll(), hooks.levels()),
     home: () => hooks.home(),
   });
   // A tap during the celebration jumps to its end.
@@ -238,18 +242,10 @@ function resultScreen(name: string, html: string): void {
     draw: () => {
       if (shown) return;
       shown = true;
-      el.innerHTML = `${html}<div class="grow"></div>${nextButton(name)}
-        <div class="pair"><button class="wide" data-act="replay">${icon('restart')}Replay</button>
-        <button class="wide" data-act="levels">${icon('levels')}Levels</button></div>`;
-      const source = $<HTMLCanvasElement>('canvas');
-      const thumb = el.querySelector('.thumb');
-      if (thumb) {
-        const copy = document.createElement('canvas');
-        copy.width = source.width;
-        copy.height = source.height;
-        copy.getContext('2d')!.drawImage(source, 0, 0);
-        thumb.append(copy);
-      }
+      el.innerHTML = html;
+      const { level, state } = board.game;
+      const look = lookFor();
+      el.querySelector('.thumb')?.append(thumbnail(level, state.pos, look.ball, look.palette.paint, look.dark ? '#2b2d34' : '#e9e2d3'));
       later(isCalm() ? 150 : 400, () => el.classList.add('settled'));
     },
     back: () => hooks.home(),
@@ -257,30 +253,34 @@ function resultScreen(name: string, html: string): void {
 }
 
 function result(name: string, moves: number, target: number, earned: number, before: number | undefined, explain: boolean): void {
-  const rule = `★★★ ${target} moves or fewer · ★★ up to ${Math.floor(target * 1.25)} · ★ finish`;
+  const best = before !== undefined && moves < before ? `<p class="best">New best · was ${before}</p>` : '';
   const note = explain
-    ? 'Fewer moves, more stars. Replay any level to improve.'
-    : `${before !== undefined && moves < before ? `<b>New best · was ${before}</b><br>` : ''}${rule}`;
+    ? '<p class="hint" role="note">Fewer moves, more stars. Replay any level to improve.</p>'
+    : `${best}<p class="rule">3 stars: ${target} moves or fewer · 2 stars: up to ${Math.floor(target * 1.25)}</p>`;
   resultScreen(
     name,
-    `<h2>Painted!</h2><p class="muted">${labelOf(name)}</p>
+    '',
+    `<p class="level">${labelOf(name)}</p><h2>Painted!</h2>
      <div class="stars" role="img" aria-label="${earned} of 3 stars">${[1, 2, 3].map((n) => star(n <= earned)).join('')}</div>
      <div class="thumb"></div>
-     <div class="card result"><div><b>${moves}</b><span class="muted">your moves</span></div>
-     <div><b>${target}</b><span class="muted">3-star target</span></div></div>
-     <p class="note">${note}</p>`,
+     <div class="score"><div><b>${moves}</b><span>your moves</span></div>
+     <div><b>${target}</b><span>3-star target</span></div></div>
+     ${note}<div class="grow"></div>${nextButton(name)}${againOrHome}`,
   );
 }
 
 function coinResult(name: string, tiles: number, paid: number, hadCoins: number, explain: boolean): void {
   resultScreen(
     name,
+    'coins',
     paid
-      ? `<h2>All collected</h2><p class="muted">${tiles} tiles × ${COINS_PER_TILE}</p>
-         <div class="burst">${coin(96)}</div><p class="paid">+${num(paid)}</p>
-         <div class="card balance">${coin()}<span>${num(hadCoins)}</span><span aria-hidden="true">→</span><b>${num(data.coins)}</b></div>
-         <p class="note">${explain ? 'Spend coins on ball skins and themes in the Shop.' : ''}</p>`
-      : `<h2>All collected</h2><p class="muted">Replay · no coins, you already collected them</p><div class="thumb"></div>`,
+      ? `<h2>All collected</h2><p class="sum">${tiles} tiles × ${COINS_PER_TILE}</p>
+         <div class="payout"><div class="burst">${flatCoin(132)}</div><p class="paid">+${num(paid)}</p>
+         <p class="balance">${flatCoin(24)}<span>${num(hadCoins)} <span aria-label="becomes">→</span> ${num(data.coins)}</span></p>
+         ${explain ? '<p class="hint" role="note">Spend coins on ball skins and themes in the Shop.</p>' : ''}</div>
+         ${nextButton(name)}`
+      : `<h2>All collected</h2><p class="sum">Replay · no coins, you already collected them</p><div class="thumb"></div>
+         <div class="grow"></div>${nextButton(name)}${againOrHome}`,
   );
 }
 

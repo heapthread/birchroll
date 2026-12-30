@@ -16,6 +16,7 @@ const PATHS = {
   warn: '<path d="M12 4 2.5 20h19zM12 10v5M12 17.5h.01"/>',
   play: '<path d="M8 5l11 7-11 7z"/>',
   home: '<path d="M4 11l8-7 8 7M6 10v10h12V10"/>',
+  house: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   shop: '<path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/>',
   daily: '<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4"/>',
   bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
@@ -31,10 +32,10 @@ export type Icon = keyof typeof PATHS;
 export const icon = (name: Icon) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
 
-const STAR = 'M24 4l6 12.6 13.8 1.8-10.1 9.6 2.6 13.7L24 35l-12.3 6.7 2.6-13.7L4.2 18.4 18 16.6z';
+const STAR = 'M24 6l5.3 11 12 1.7-8.7 8.4 2.1 11.9L24 33.4 13.3 39l2.1-11.9-8.7-8.4 12-1.7z';
 
 export const star = (earned: boolean) =>
-  `<svg viewBox="0 0 48 46" class="star ${earned ? 'earned' : ''}" aria-hidden="true"><path d="${STAR}"/></svg>`;
+  `<svg viewBox="0 0 48 48" class="star ${earned ? 'earned' : ''}" aria-hidden="true"><path d="${STAR}"/></svg>`;
 
 const CURL = 'ulurdrdldl';
 let trail = '';

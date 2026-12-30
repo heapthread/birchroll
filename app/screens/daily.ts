@@ -5,7 +5,7 @@ import { screenReader, setReminder } from '../native';
 import { buzz, changeSettings, settings } from '../settings';
 import { play } from '../sound';
 import { commit, data, earn, refreshDay, today } from '../store';
-import { bar, close, coin, counter, num, open, top, view, type Screen } from '../ui';
+import { bar, close, coin, counter, flatCoin, num, open, top, view, type Screen } from '../ui';
 
 const untilMidnight = () => {
   const now = new Date();
@@ -21,14 +21,15 @@ const dayText = (key: string) => {
 /** "+100 coins", which closes itself unless a screen reader is in use. */
 function reward(coins: number): void {
   let timer = 0;
-  const el = view('scrim centred', { nice: () => close() });
+  const el = view('scrim reward-scrim', { nice: () => close() });
   const screen: Screen = {
     el,
     closed: () => clearTimeout(timer),
     draw: () => {
-      el.innerHTML = `<div class="card reward" role="dialog" aria-modal="true" aria-label="${num(coins)} coins">
-        <div class="burst">${coin(64)}</div><h2>+${num(coins)} coins</h2><p class="muted">Balance ${num(data.coins)}</p>
-        <p class="muted closing">Closes in 2 s · tap anywhere</p><button class="wide primary" data-act="nice">Nice</button></div>`;
+      el.innerHTML = `<div class="reward" role="dialog" aria-modal="true" aria-label="Reward claimed">
+        <i class="handle"></i><div class="burst">${flatCoin(88)}</div><h2>+${num(coins)} coins</h2><p class="total">Balance ${num(data.coins)}</p>
+        <div class="closing"><div class="timer"><i></i></div><p>Closes in 2 s · tap anywhere</p></div>
+        <button class="primary" data-act="nice">Nice</button></div>`;
     },
   };
   el.addEventListener('click', () => top() === screen && close());
@@ -37,7 +38,11 @@ function reward(coins: number): void {
   buzz(20);
   void screenReader().then((on) => {
     if (on) el.querySelector('.closing')?.remove();
-    else timer = window.setTimeout(() => top() === screen && close(), 2000);
+    else {
+      // The bar runs only when the card really closes by itself.
+      el.querySelector('.closing')?.classList.add('running');
+      timer = window.setTimeout(() => top() === screen && close(), 2000);
+    }
   });
 }
 

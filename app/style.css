@@ -157,27 +157,82 @@ footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .calm .sheet { animation: fade 120ms linear; }
 @keyframes rise { from { transform: translateY(60%); } }
 
-/* After a level */
-.result-screen { overflow-y: auto; animation: fade 150ms linear; }
-.result-screen h2 { margin-top: 8px; }
-.stars { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin-top: 12px; }
-.star { width: 56px; height: 54px; fill: none; stroke: var(--line); stroke-width: 2.5; stroke-dasharray: 4 3; stroke-linejoin: round; }
-.star:nth-child(2) { width: 68px; height: 65px; }
-.star.earned { fill: #e7ae22; stroke: #7a5608; stroke-dasharray: none; animation: pop 250ms backwards cubic-bezier(0.3, 1.6, 0.5, 1); }
+/* After a level, and a claimed reward: the newer flat style, with its own colours. */
+.result-screen, .reward-scrim {
+  --flat-ground: #f6f5f1;
+  --flat-surface: #fff;
+  --flat-text: #14161a;
+  --flat-muted: #585d67;
+  --flat-primary: #2457b5;
+  --flat-on: #fff;
+  --flat-soft: #ebeae4;
+  --flat-line: #dedcd4;
+  --flat-info: #e6edfb;
+  --flat-info-text: #1b458f;
+  --flat-star: #f2b01e;
+  --flat-shadow: rgba(20, 22, 26, 0.12);
+  color: var(--flat-text);
+}
+:root[data-mode='dark'] :is(.result-screen, .reward-scrim) {
+  --flat-ground: #101114;
+  --flat-surface: #1c1e23;
+  --flat-text: #f2f3f5;
+  --flat-muted: #a9aeb8;
+  --flat-primary: #8db4f8;
+  --flat-on: #0b1a36;
+  --flat-soft: #24262c;
+  --flat-line: #34363e;
+  --flat-info: #1d2a45;
+  --flat-info-text: #b9d1fb;
+  --flat-star: #f5bb33;
+  --flat-shadow: rgba(0, 0, 0, 0.45);
+}
+.result-screen {
+  padding:
+    calc(24px + var(--safe-top)) calc(24px + var(--safe-right))
+    calc(28px + var(--safe-bottom)) calc(24px + var(--safe-left));
+  background: var(--flat-ground);
+  overflow-y: auto;
+  animation: fade 150ms linear;
+}
+.result-screen.coins { --flat-ground: #fbf6e9; }
+:root[data-mode='dark'] .result-screen.coins { --flat-ground: #17140d; }
+.result-screen > * { flex-shrink: 0; }
+.result-screen button, .reward button { border-radius: 999px; box-shadow: none; }
+.result-screen button { background: var(--flat-soft); }
+.result-screen button:active, .reward button:active { transform: none; box-shadow: none; filter: brightness(0.92); }
+.result-screen .primary, .reward .primary { background: var(--flat-primary); color: var(--flat-on); box-shadow: none; }
+.result-screen > .big { min-height: 64px; font: 700 18px Figtree, system-ui, sans-serif; }
+.result-screen .pair { gap: 10px; margin-top: 10px; }
+.result-screen .wide { min-height: 52px; }
+.result-screen .wide svg { width: 18px; height: 18px; }
+.level { font-size: 14px; font-weight: 700; color: var(--flat-muted); }
+.result-screen h2 { margin-top: 2px; font-size: 44px; letter-spacing: -1px; }
+.stars { display: flex; justify-content: center; align-items: flex-end; gap: 6px; margin-top: 8px; }
+.star { width: 52px; height: 52px; fill: var(--flat-line); stroke: var(--flat-line); stroke-width: 6; stroke-linejoin: round; }
+.star:nth-child(2) { width: 64px; height: 64px; margin-bottom: 8px; }
+.star.earned { fill: var(--flat-star); stroke: var(--flat-star); animation: pop 250ms backwards cubic-bezier(0.3, 1.6, 0.5, 1); }
 .star:nth-child(2).earned { animation-delay: 150ms; }
 .star:nth-child(3).earned { animation-delay: 300ms; }
 @keyframes pop { from { transform: scale(0.2); opacity: 0; } }
-.thumb { flex: none; display: flex; justify-content: center; margin-top: 16px; }
-.thumb canvas { max-width: 56%; max-height: 24vh; border-radius: 14px; box-shadow: 0 5px 0 #7a5029; }
-.result { flex: none; display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px; }
-.result.card { padding: 12px; }
-.result b { display: block; font: 800 34px var(--title); }
-.result span { font-size: 13px; }
-.note { margin: 10px 0 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
-.note b { color: var(--text); }
-.grow { flex: 1; }
-.result-screen > .big { margin-bottom: 18px; }
-.result-screen .pair { flex: none; }
+.thumb { display: flex; justify-content: center; margin-top: 16px; }
+.thumb canvas { height: min(var(--height), 29vh); border-radius: 24px; box-shadow: 0 12px 32px var(--flat-shadow); }
+.score { display: grid; grid-template-columns: 1fr 1fr; margin-top: 20px; }
+.score > div + div { border-left: 1px solid var(--flat-line); }
+.score b { display: block; font: 800 40px var(--title); }
+.score span { font-size: 13px; color: var(--flat-muted); }
+.best, .hint { margin-top: 14px; background: var(--flat-info); color: var(--flat-info-text); font-weight: 700; }
+.best { align-self: center; padding: 8px 16px; border-radius: 999px; font-size: 13px; }
+.hint { padding: 14px 18px; border-radius: 20px; font-size: 14px; line-height: 1.4; }
+.rule { margin-top: 10px; font-size: 12px; color: var(--flat-muted); }
+.grow { flex: 1; min-height: 12px; }
+/* A coin result has its payout in the middle of the screen. */
+.result-screen.coins h2 { margin-top: 40px; font-size: 36px; letter-spacing: -0.5px; }
+.sum { margin-top: 6px; color: var(--flat-muted); }
+.result-screen > .payout { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; padding: 16px 0; }
+.payout .hint { align-self: stretch; margin-top: 0; }
+.paid { font: 800 84px/1 var(--title); letter-spacing: -3px; }
+.balance { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: var(--flat-surface); box-shadow: 0 12px 32px var(--flat-shadow); font-size: 17px; font-weight: 700; }
 /* Next waits 900 ms from the last tile; a tap skips the wait and the stars. */
 .result-screen > .big { animation: fade 200ms 400ms backwards; }
 .result-screen.settled *, .calm .result-screen * { animation: none !important; }
@@ -187,13 +242,9 @@ svg.coin { width: auto; height: auto; vertical-align: -0.2em; }
 .counter { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; background: var(--surface); box-shadow: 0 3px 0 var(--edge); font-weight: 700; font-size: 15px; }
 .counter svg.coin { flex: none; }
 .burst { display: flex; justify-content: center; margin-top: 20px; }
+.payout .burst { margin-top: 0; }
 .burst svg { animation: pop 350ms cubic-bezier(0.3, 1.6, 0.5, 1); }
 .calm .burst svg { animation: none; }
-.paid { font: 800 44px var(--title); margin-top: 8px; }
-.balance { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 12px; }
-.balance.card { padding: 12px; }
-.balance b { font: 800 22px var(--title); }
-
 /* A coin level is warmer than the rest. */
 #play.bonus { --ground: #f3e6c4; }
 :root[data-mode='dark'] #play.bonus { --ground: #2b2412; }
@@ -282,12 +333,23 @@ select { min-height: 44px; padding: 0 12px; border-radius: 12px; background: var
   #slot { height: 66px; }
   .tool { height: 54px; flex-direction: row; gap: 6px; }
   .big { min-height: 60px; }
-  .star { width: 44px; height: 42px; }
-  .star:nth-child(2) { width: 52px; height: 50px; }
-  .thumb canvas { max-height: 18vh; }
+  .result-screen { padding-top: calc(10px + var(--safe-top)); padding-bottom: calc(12px + var(--safe-bottom)); }
+  .result-screen h2 { font-size: 34px; }
+  .result-screen.coins h2 { margin-top: 12px; font-size: 30px; }
+  .star { width: 40px; height: 40px; }
+  .star:nth-child(2) { width: 50px; height: 50px; margin-bottom: 6px; }
+  .thumb { margin-top: 10px; }
+  .thumb canvas { height: min(var(--height), 24vh); }
+  .score { margin-top: 10px; }
+  .score b { font-size: 26px; }
+  .best, .hint { margin-top: 8px; }
+  .result-screen > .big { min-height: 56px; }
+  .result-screen .wide { min-height: 48px; }
+  .payout { gap: 12px; }
+  .paid { font-size: 56px; }
   .name { font-size: 40px; }
   .burst svg { width: 64px; height: 64px; }
-  .result b { font-size: 26px; }
+  .payout .burst svg { width: 88px; height: 88px; }
 }
 
 /* Level packs */
@@ -347,9 +409,30 @@ input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1.5px 
 .day.got { opacity: 0.6; }
 .ask.card { padding: 14px; }
 .ask .pair { margin-top: 12px; }
-.scrim.centred { align-items: center; justify-content: center; padding: 24px; z-index: 2; }
-.reward.card { width: 100%; max-width: 320px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+/* A claimed reward rises from the bottom over the Daily screen. */
+.reward-scrim { z-index: 2; background: rgba(10, 11, 14, 0.55); }
+.reward {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 12px calc(24px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(24px + var(--safe-left));
+  border-radius: 32px 32px 0 0;
+  background: var(--flat-surface);
+  animation: rise 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.calm .reward { animation: fade 120ms linear; }
+.handle { width: 36px; height: 5px; margin-bottom: 6px; border-radius: 5px; background: var(--flat-line); }
 .reward .burst { margin-top: 0; }
+.reward h2 { font-size: 36px; letter-spacing: -0.5px; }
+.total { color: var(--flat-muted); }
+.closing { align-self: stretch; display: flex; flex-direction: column; gap: 14px; font-size: 12px; color: var(--flat-muted); }
+.timer { height: 4px; border-radius: 4px; background: var(--flat-soft); overflow: hidden; }
+.timer i { display: block; height: 100%; background: var(--flat-primary); transform: scaleX(0); transform-origin: left; }
+.closing.running .timer i { animation: run 2s linear forwards; }
+@keyframes run { to { transform: scaleX(1); } }
+.reward button { align-self: stretch; min-height: 60px; font-size: 17px; }
 
 /* Settings and its pages */
 .link { justify-content: flex-start; background: none; box-shadow: none; border-radius: 12px; }

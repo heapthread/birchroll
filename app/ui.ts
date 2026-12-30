@@ -8,6 +8,10 @@ export const num = (n: number) => n.toLocaleString('en-GB');
 export const coin = (size = 18) =>
   `<svg class="coin" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E7AE22" stroke="#7A5608" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#FFF0B5" stroke-width="1.6"/></svg>`;
 
+/** The flat coin of the result and reward screens. */
+export const flatCoin = (size: number) =>
+  `<svg class="coin" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#F2B01E"/><circle cx="50" cy="50" r="34" fill="#FFCB47"/><rect x="43" y="30" width="14" height="40" rx="7" fill="#C4860A"/></svg>`;
+
 /** The coin counter in a top corner. */
 export const counter = (coins: number) => `<span class="counter" aria-label="${num(coins)} coins">${coin()}${num(coins)}</span>`;
 
